@@ -1,0 +1,7 @@
+.gradle/
+**/build/
+local.properties
+__pycache__/
+keys/
+*.pem
+**/test-private.b64
