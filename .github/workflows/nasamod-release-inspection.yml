@@ -27,6 +27,8 @@ jobs:
         run: python3 tools/trace_loader_calls.py ./*.apks
       - name: Inspect native startup, JNI prologues and ELF initializers
         run: python3 tools/inspect_native_startup.py ./*.apks
+      - name: Inventory Launcher service references across DEX
+        run: python3 tools/inspect_launcher_service.py ./*.apks
       - name: Store manifest and entrypoint report
         if: always()
         uses: actions/upload-artifact@v4
@@ -36,4 +38,5 @@ jobs:
             nasamod-entrypoints.json
             nasamod-callgraph.json
             nasamod-native-startup.json
+            nasamod-launcher-service.json
           if-no-files-found: warn
