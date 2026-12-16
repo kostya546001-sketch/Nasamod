@@ -14,6 +14,10 @@ from androguard.core.dex import DEX
 
 PATS = re.compile(r"(NASAx46|loadLibrary|@Ace_Crack|com/nasa/mod|com\.nasa\.mod|Launcher|Login|StaticActivity|JNI_OnLoad|libUE4|License|Enter key)", re.I)
 
+def safe(call):
+    try: return call()
+    except Exception as e: return "parse_unavailable: "+repr(e)
+
 def inspect(apks):
     report={"input":apks.name}
     with zipfile.ZipFile(apks) as z, tempfile.TemporaryDirectory() as td:
@@ -23,13 +27,13 @@ def inspect(apks):
             shutil.copyfileobj(r,w,length=4*1024*1024)
         apk=APK(str(path), raw=False, skip_analysis=True)
         report["manifest"]={
-            "package":apk.get_package(),
-            "version_name":apk.get_androidversion_name(),
-            "main_activity":apk.get_main_activity(),
-            "activities":apk.get_activities()[-100:],
-            "application":apk.get_attribute_value("application","name"),
-            "services":apk.get_services()[-100:],
-            "receivers":apk.get_receivers()[-100:],
+            "package":safe(lambda: apk.get_package()),
+            "version_name":safe(lambda: apk.get_androidversion_name()),
+            "main_activity":safe(lambda: apk.get_main_activity()),
+            "activities":safe(lambda: apk.get_activities()[-100:]),
+            "application":safe(lambda: apk.get_attribute_value("application","name")),
+            "services":safe(lambda: apk.get_services()[-100:]),
+            "receivers":safe(lambda: apk.get_receivers()[-100:]),
         }
         with zipfile.ZipFile(path) as a:
             buf=a.read("classes7.dex")
