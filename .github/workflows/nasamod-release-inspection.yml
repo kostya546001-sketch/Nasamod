@@ -23,10 +23,14 @@ jobs:
         run: python3 -m pip install --quiet androguard==4.1.3
       - name: Inspect AndroidManifest and DEX loading entrypoints
         run: python3 tools/inspect_entrypoints.py ./*.apks
+      - name: Trace cross-DEX Loader.Init callers
+        run: python3 tools/trace_loader_calls.py ./*.apks
       - name: Store manifest and entrypoint report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nasamod-entrypoints
-          path: nasamod-entrypoints.json
+          path: |
+            nasamod-entrypoints.json
+            nasamod-callgraph.json
           if-no-files-found: warn
