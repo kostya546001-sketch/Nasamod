@@ -20,12 +20,15 @@ jobs:
           gh release download "Nasamod" --repo "kostya546001-sketch/Nasamod" --pattern '*.apks' --clobber
           ls -lh *.apks
       - name: Inventory nested APKs, DEX and native libraries (never execute binaries)
-        run: |
-          python3 tools/analyze_apks.py ./*.apks
+        run: python3 tools/analyze_apks.py ./*.apks
+      - name: Inspect DEX strings, native exports and ELF dependencies
+        run: python3 tools/deep_inspect.py ./*.apks
       - name: Store read-only inventory
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nasamod-static-inventory
-          path: nasamod-static-inventory.json
+          path: |
+            nasamod-static-inventory.json
+            nasamod-deep-inspect.json
           if-no-files-found: warn
